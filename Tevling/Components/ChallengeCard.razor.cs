@@ -13,6 +13,7 @@ public partial class ChallengeCard : ComponentBase
     [Parameter] public int AthleteId { get; set; }
     [Parameter] public Challenge? Challenge { get; set; }
 
+
     private DateTimeOffset? CurrentBrowserTime { get; set; }
     private ScoreBoard? ScoreBoard { get; set; }
     private bool IsAdmin => Configuration.GetSection("AdminIds").Get<int[]>()?.Contains(AthleteId) ?? false;
@@ -36,6 +37,9 @@ public partial class ChallengeCard : ComponentBase
     private bool? HasJoined => Challenge?.Athletes?.Any(a => a.Id == AthleteId);
     private bool ShowScoreBoard { get; set; }
     private Athlete? Winner { get; set; }
+    private IReadOnlyList<AthleteTickets> TicketBreakdown { get; set; } = [];
+    private bool TicketsLoading { get; set; }
+    private int TotalTickets => TicketBreakdown.Sum(t => t.TotalTickets);
     private string? GoalDisplay => Challenge?.IndividualGoal is null
         ? null
         : Challenge.Measurement switch
@@ -130,8 +134,19 @@ public partial class ChallengeCard : ComponentBase
         }
     }
 
-    private void OpenDrawWinnerModal()
+    private async Task OpenDrawWinnerModal()
     {
         Winner = Challenge?.Winner;
+
+        if (Winner is null) await LoadTicketBreakdown();
+    }
+
+    private async Task LoadTicketBreakdown()
+    {
+        if (Challenge is null) return;
+
+        TicketsLoading = true;
+        TicketBreakdown = await ChallengeService.GetChallengeTicketsAsync(Challenge.Id);
+        TicketsLoading = false;
     }
 }
