@@ -14,36 +14,36 @@ public class ChallengeService(
 
     public readonly int ExtraTicketsWhenGoalReached = 10;
 
-    private List<AthleteTickets> BuildChallengeTickets(Challenge challenge)
+    private List<AthleteTickets> BuildChallengeTickets(Challenge challengeWithAthleteActivities)
     {
         List<AthleteTickets> tickets = [];
 
-        foreach (Athlete athlete in challenge.Athletes ?? [])
+        foreach (Athlete athlete in challengeWithAthleteActivities.Athletes ?? [])
         {
             if (athlete.Activities == null) continue;
 
             int baseTickets = 0;
             IEnumerable<Activity> challengeActivities = athlete.Activities.Where(
                 a =>
-                    (challenge.ActivityTypes.Count == 0 || challenge.ActivityTypes.Contains(a.Details.Type)) &&
-                    a.Details.StartDate >= challenge.Start &&
-                    a.Details.StartDate <= challenge.End);
+                    (challengeWithAthleteActivities.ActivityTypes.Count == 0 || challengeWithAthleteActivities.ActivityTypes.Contains(a.Details.Type)) &&
+                    a.Details.StartDate >= challengeWithAthleteActivities.Start &&
+                    a.Details.StartDate <= challengeWithAthleteActivities.End);
 
             foreach (Activity? activity in challengeActivities)
             {
-                switch (challenge.Measurement)
+                switch (challengeWithAthleteActivities.Measurement)
                 {
                     case ChallengeMeasurement.Distance:
                         baseTickets += (int)(activity.Details.DistanceInMeters / 1000); // 1 km = 1 ticket
                         break;
                     case ChallengeMeasurement.Elevation:
-                        baseTickets += (int)activity.Details.TotalElevationGain; // 1 m = 1 ticket
+                        baseTickets += (int)(activity.Details.TotalElevationGain / 25); // 25 m = 1 ticket
                         break;
                     case ChallengeMeasurement.Time:
-                        baseTickets += activity.Details.MovingTimeInSeconds / 1800; // 30 min = 1 ticket
+                        baseTickets += activity.Details.MovingTimeInSeconds / 300; // 5 min = 1 ticket
                         break;
                     case ChallengeMeasurement.Calories:
-                        baseTickets += (int)activity.Details.Calories / 100; // 100 kcal = 1 ticket
+                        baseTickets += (int)(activity.Details.Calories / 50); // 50 kcal = 1 ticket
                         break;
                     default:
                         baseTickets += 0;
@@ -51,7 +51,7 @@ public class ChallengeService(
                 }
             }
 
-            float goalProgress = challenge.Measurement switch
+            float goalProgress = challengeWithAthleteActivities.Measurement switch
             {
                 ChallengeMeasurement.Distance => challengeActivities.Select(a => a.Details.DistanceInMeters).Sum() / 1000f,
                 ChallengeMeasurement.Time => (float)TimeSpan.FromSeconds(challengeActivities.Select(a => a.Details.MovingTimeInSeconds).Sum()).TotalHours,
@@ -60,7 +60,7 @@ public class ChallengeService(
                 _ => 0,
             };
 
-            int bonusTickets = (challenge.IndividualGoal is > 0 && goalProgress >= challenge.IndividualGoal.Value)
+            int bonusTickets = (challengeWithAthleteActivities.IndividualGoal is > 0 && goalProgress >= challengeWithAthleteActivities.IndividualGoal.Value)
                 ? ExtraTicketsWhenGoalReached
                 : 0;
 

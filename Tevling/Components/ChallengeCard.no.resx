@@ -104,7 +104,7 @@
         <value>Utøver</value>
     </data>
     <data name="TicketsBase" xml:space="preserve">
-        <value>Base</value>
+        <value>Lodd</value>
     </data>
     <data name="TicketsBonus" xml:space="preserve">
         <value>Bonus</value>
