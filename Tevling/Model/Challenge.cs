@@ -1,4 +1,5 @@
 using Tevling.Strava;
+using Tevling.Utils;
 
 namespace Tevling.Model;
 
@@ -9,6 +10,9 @@ public class Challenge
     public string Description { get; set; } = string.Empty;
     public DateTimeOffset Start { get; set; }
     public DateTimeOffset End { get; set; }
+    public string TimeZoneId { get; set; } = ChallengePeriod.DefaultTimeZoneId;
+    public DateOnly StartDate => ChallengePeriod.GetStartDate(Start, TimeZoneId);
+    public DateOnly EndDate => ChallengePeriod.GetEndDate(End, TimeZoneId);
     public ChallengeMeasurement Measurement { get; set; }
     public float? IndividualGoal { get; set; }
     public IList<ActivityType> ActivityTypes { get; set; } = [];

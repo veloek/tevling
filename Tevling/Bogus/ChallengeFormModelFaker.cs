@@ -9,8 +9,8 @@ public sealed class ChallengeFormModelFaker : Faker<ChallengeFormModel>
     {
         RuleFor(cfm => cfm.Title, f => "Challenge" + f.UniqueIndex);
         RuleFor(cfm => cfm.Description, f => f.Lorem.Sentence());
-        RuleFor(cfm => cfm.Start, f => DateTimeOffset.Now);
-        RuleFor(cfm => cfm.End, f => DateTimeOffset.Now.AddMonths(1));
+        RuleFor(cfm => cfm.Start, f => DateOnly.FromDateTime(DateTime.Now));
+        RuleFor(cfm => cfm.End, f => DateOnly.FromDateTime(DateTime.Now).AddMonths(1));
         RuleFor(cfm => cfm.Measurement, f => f.PickRandom<ChallengeMeasurement>());
         RuleFor(cfm => cfm.IndividualGoal, f => f.Random.Int(5, 100));
         RuleFor(

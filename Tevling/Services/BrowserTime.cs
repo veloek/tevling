@@ -10,7 +10,7 @@ public class BrowserTime(IJSRuntime jsRuntime, ILogger<BrowserTime> logger) : IB
 
     public async Task<DateTimeOffset> ConvertToLocal(DateTimeOffset dt, CancellationToken ct = default)
     {
-        _module ??= await jsRuntime.InvokeAsync<IJSObjectReference>("import", ct, "./browser-time.js");
+        IJSObjectReference module = await GetModule(ct);
 
         // This format must be supported by the Date constructor in Javascript.
         // It must also match what the script browser-time.js is returning.
@@ -20,7 +20,7 @@ public class BrowserTime(IJSRuntime jsRuntime, ILogger<BrowserTime> logger) : IB
         string? output = null;
         try
         {
-            output = await _module.InvokeAsync<string?>("convert", input);
+            output = await module.InvokeAsync<string?>("convert", input);
         }
         catch (Exception e)
         {
@@ -35,6 +35,25 @@ public class BrowserTime(IJSRuntime jsRuntime, ILogger<BrowserTime> logger) : IB
         DateTimeOffset result = DateTimeOffset.ParseExact(output, format, CultureInfo.InvariantCulture);
 
         return result;
+    }
+
+    public async Task<string?> GetTimeZoneId(CancellationToken ct = default)
+    {
+        try
+        {
+            IJSObjectReference module = await GetModule(ct);
+            return await module.InvokeAsync<string?>("getTimeZoneId", ct);
+        }
+        catch (JSException e)
+        {
+            _logger.LogWarning(e, "Error getting browser time zone");
+            return null;
+        }
+    }
+
+    private async Task<IJSObjectReference> GetModule(CancellationToken ct)
+    {
+        return _module ??= await jsRuntime.InvokeAsync<IJSObjectReference>("import", ct, "./browser-time.js");
     }
 
     public async ValueTask DisposeAsync()

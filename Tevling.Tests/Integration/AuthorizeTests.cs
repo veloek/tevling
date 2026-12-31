@@ -84,6 +84,39 @@ public class AuthorizeTests
     }
 
     [Fact]
+    public async Task Authorize_should_redirect_to_front_page_when_returnUrl_is_empty()
+    {
+        Strava.TokenResponse tokenResponse = new()
+        {
+            Athlete = new Strava.SummaryAthlete()
+        };
+
+        HttpClient client = _factory
+            .WithStravaClientHandler(handler => handler
+                .WithResponse(() =>
+                    new HttpResponseMessage(HttpStatusCode.OK)
+                    {
+                        Content = new StringContent(
+                            JsonSerializer.Serialize(tokenResponse),
+                            new MediaTypeHeaderValue("application/json")),
+                    }
+                ))
+            .CreateClient(new WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false
+            });
+
+        string state = "?returnUrl=&host=localhost".ToBase64();
+
+        HttpResponseMessage response = await client.GetAsync(
+            "/api/authorize?code=123abc&state=" + state, TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Found);
+        response.Headers.Location.ShouldNotBeNull();
+        response.Headers.Location.ToString().ShouldBe("/");
+    }
+
+    [Fact]
     public async Task Authorize_should_decode_state_and_redirect_to_host()
     {
         Strava.TokenResponse tokenResponse = new()

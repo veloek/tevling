@@ -152,7 +152,7 @@ public class StravaController(
             throw new Exception("Missing athlete data");
         }
 
-        return LocalRedirect(returnUrl ?? "/");
+        return LocalRedirect(string.IsNullOrEmpty(returnUrl) ? "/" : returnUrl);
     }
 
     private (string? host, string? returnUrl) DecodeQueryState(string? state)

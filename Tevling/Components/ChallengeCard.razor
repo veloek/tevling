@@ -120,7 +120,11 @@
                 <div class="challenge-properties d-flex flex-column justify-content-between mb-3">
                     <span>
                         <i class="bi bi-calendar-week me-1" aria-hidden="true"></i>
-                        @Challenge.Start.ToString("d") - @Challenge.End.ToString("d")
+                        @Challenge.StartDate.ToString("d") - @Challenge.EndDate.ToString("d")
+                        @if (ShowTimeZone)
+                        {
+                            <span class="ms-1">(@Challenge.TimeZoneId)</span>
+                        }
                     </span>
                     <span>
                         <i class="bi @MeasurementIcon me-1" aria-hidden="true"></i>
