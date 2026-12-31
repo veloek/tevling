@@ -251,7 +251,7 @@ public partial class Challenges : ComponentBase, IDisposable
                     c.CreatedById == AthleteId))
 
                 .If(!_showOutdatedChallenges, x => x.Where(c =>
-                    c.End.UtcDateTime.Date >= DateTimeOffset.UtcNow.Date))
+                    c.End > DateTimeOffset.UtcNow))
 
                 .If(!_showTimeChallenges, x => x.Where(c =>
                     c.Measurement != ChallengeMeasurement.Time))

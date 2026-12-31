@@ -17,6 +17,10 @@ export function convert(dateString) {
     return `${year}-${month}-${date}T${hours}:${minutes}:${seconds}.${millis}${tz}`;
 }
 
+export function getTimeZoneId() {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? null;
+}
+
 function pad(num, n) {
     for (let i = 1; i < n; i++)
         if (num < Math.pow(10, i))
